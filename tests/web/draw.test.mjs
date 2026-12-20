@@ -23,6 +23,46 @@ test("a full circle stroke closes into a loop", () => {
   assert.equal(track.selfIntersects(), false);
 });
 
+test("a loop drawn slightly past its start still closes cleanly", () => {
+  for (const overshoot of [0.05, 0.1, 0.13]) {
+    const pts = [];
+    const n = 200;
+    for (let i = 0; i <= n; i++) {
+      const a = ((2 * Math.PI + overshoot) * i) / n;
+      pts.push([550 + 300 * Math.cos(a), 375 + 300 * Math.sin(a)]);
+    }
+    const { track, error } = strokeToTrack(pts, 70);
+    assert.equal(error, null, `overshoot ${overshoot} rad`);
+    assert.equal(track.closed, true);
+  }
+});
+
+test("a loop drawn well past its start (ending ~75 px away) still closes", () => {
+  const pts = [];
+  for (let i = 0; i <= 200; i++) {
+    const a = ((2 * Math.PI + 0.25) * i) / 200;
+    pts.push([550 + 300 * Math.cos(a), 375 + 300 * Math.sin(a)]);
+  }
+  const { track, error } = strokeToTrack(pts, 70);
+  assert.equal(error, null);
+  assert.equal(track.closed, true);
+});
+
+test("a stroke that only passes near its start early on stays open", () => {
+  // a hook: starts, curls back close to the start after a short distance, then heads far away
+  const pts = [[500, 400], [560, 400], [560, 440], [505, 425]];
+  for (let x = 505; x >= 100; x -= 10) pts.push([x, 425 + (505 - x) * 0.3]);
+  const { track } = strokeToTrack(pts, 40);
+  assert.equal(track.closed, false);
+});
+
+test("a loop that stops just short of its start closes cleanly", () => {
+  const pts = circle(300).slice(0, 197); // stops about 38 px before the start
+  const { track, error } = strokeToTrack(pts, 70);
+  assert.equal(error, null);
+  assert.equal(track.closed, true);
+});
+
 test("closed-loop control points are about 60 px apart", () => {
   const { track } = strokeToTrack(circle(300), 70);
   const cp = track.controlPoints;

@@ -1,0 +1,155 @@
+:root {
+  --ink: #1f2a44;
+  --pencil: #8a8f99;
+  --red: #d64933;
+  --paper: #fbfaf4;
+  --grid: #e2e7ef;
+  --stage3: #e4572e;
+  --loops: #e8a33d;
+  --ppo: #2e86ab;
+  --hand: "Ink Free", "Segoe Print", "Comic Sans MS", "Chalkboard SE", cursive;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+header {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1rem clamp(1rem, 3vw, 2.5rem) 0.25rem;
+}
+
+h1 {
+  margin: 0;
+  font: 700 2.8rem/1 var(--hand);
+  letter-spacing: 0.02em;
+}
+
+h1 .dot { color: var(--red); }
+
+.tagline {
+  margin: 0;
+  font: 1.3rem var(--hand);
+  color: var(--pencil);
+}
+
+.repo {
+  margin-left: auto;
+  font: 1.05rem var(--hand);
+  color: var(--ink);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.25rem;
+  padding: 0.5rem clamp(1rem, 3vw, 2.5rem) 2rem;
+}
+
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font: 0.95rem var(--hand);
+}
+
+.field.width input { width: 9rem; }
+
+select,
+button {
+  font: 1rem var(--hand);
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 rgba(31, 42, 68, 0.15);
+}
+
+button:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 3px 4px 0 rgba(31, 42, 68, 0.2); }
+button:active:not(:disabled) { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(31, 42, 68, 0.2); }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+button.primary { background: var(--ink); color: var(--paper); }
+
+.speed { display: flex; gap: 0.2rem; }
+.speed button { padding: 0.3rem 0.55rem; }
+.speed button.on { background: #fff3c4; }
+
+.paper {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 6px 14px 8px 12px;
+  background: #fffef9;
+  box-shadow: 4px 5px 0 rgba(31, 42, 68, 0.12);
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1100 / 750;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.message {
+  position: absolute;
+  left: 0.8rem;
+  top: 0.5rem;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  font: 1.15rem var(--hand);
+  background: rgba(255, 254, 249, 0.85);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.message.error { color: var(--red); }
+
+aside h2 {
+  margin: 0.4rem 0 0.3rem;
+  font: 700 1.35rem var(--hand);
+}
+
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th { text-align: left; font: 0.95rem var(--hand); color: var(--pencil); border-bottom: 2px solid var(--ink); padding: 0 0.3rem 0 0; white-space: nowrap; }
+td { padding: 0.25rem 0.3rem 0.25rem 0; border-bottom: 1px dashed var(--grid); white-space: nowrap; }
+td:nth-child(2) { white-space: normal; }
+td:nth-child(4), td:nth-child(5), th:nth-child(4), th:nth-child(5) { text-align: right; font-variant-numeric: tabular-nums; }
+td.empty { color: var(--pencil); font-style: italic; }
+.swatch { display: inline-block; width: 0.9rem; height: 0.55rem; border-radius: 2px; background: var(--c); border: 1px solid var(--ink); }
+.status-finished { color: #2a7d3a; font-weight: 600; }
+.status-crashed { color: var(--red); }
+.status-stalled { color: var(--pencil); }
+
+.howto, .drivers { padding-left: 1.2rem; margin: 0.2rem 0 0.6rem; }
+.drivers { list-style: none; padding-left: 0; }
+.drivers li { margin-bottom: 0.35rem; }
+.drivers i { display: inline-block; width: 0.9rem; height: 0.55rem; margin-right: 0.35rem; border-radius: 2px; background: var(--c); border: 1px solid var(--ink); }
+.fine { font-size: 0.82rem; color: #5a6070; }

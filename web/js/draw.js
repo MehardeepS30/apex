@@ -3,7 +3,7 @@ import { resample } from "./geometry.js";
 import { Track } from "./track.js";
 
 export const WORLD = Object.freeze({ width: 1100, height: 750 });
-export const CLOSE_DISTANCE = 40; // a stroke ending this close to its start becomes a loop
+export const CLOSE_DISTANCE = 40; // a stroke whose second half comes this close to its start becomes a loop
 export const CONTROL_SPACING = 60; // the generator's control-point spacing, so the spline stays clean
 export const MIN_STROKE = 100;
 export const MESSAGES = Object.freeze({
@@ -14,6 +14,27 @@ export const MESSAGES = Object.freeze({
 const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
 const dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
 
+/**
+ * Is the stroke a loop? People finish a loop by drawing back to the start, often a little past it.
+ * If any point in the second half of the stroke comes within CLOSE_DISTANCE of the start, it's a loop,
+ * cut where it comes closest, so the seam doesn't double back over the beginning of the road.
+ */
+function closeLoop(pts) {
+  const arc = [0];
+  for (let i = 1; i < pts.length; i++) arc.push(arc[i - 1] + dist(pts[i - 1], pts[i]));
+  const total = arc[arc.length - 1];
+  let best = -1;
+  let bestDistance = Infinity;
+  for (let j = pts.length - 1; j > 0 && arc[j] >= total / 2; j--) {
+    const d = dist(pts[j], pts[0]);
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = j;
+    }
+  }
+  return bestDistance <= CLOSE_DISTANCE ? { closed: true, points: pts.slice(0, best + 1) } : { closed: false, points: pts };
+}
+
 /** Turn mouse or touch points into a track. Returns {track, error}; a folded track is returned with its error. */
 export function strokeToTrack(points, width) {
   const pts = (points ?? [])
@@ -22,8 +43,9 @@ export function strokeToTrack(points, width) {
   let length = 0;
   for (let i = 1; i < pts.length; i++) length += dist(pts[i - 1], pts[i]);
   if (pts.length < 2 || length < MIN_STROKE) return { track: null, error: MESSAGES.longer };
-  const closed = dist(pts[0], pts[pts.length - 1]) <= CLOSE_DISTANCE;
-  const controls = resample(pts, CONTROL_SPACING, closed);
+  const loop = closeLoop(pts);
+  const closed = loop.closed;
+  const controls = resample(loop.points, CONTROL_SPACING, closed);
   if (controls.length < (closed ? 3 : 2)) return { track: null, error: MESSAGES.longer };
   const track = new Track(controls, width, closed);
   return { track, error: track.selfIntersects() ? MESSAGES.fold : null };

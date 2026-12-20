@@ -119,8 +119,8 @@ def export_physics_fixtures(out: Path) -> None:
 
 DRIVERS = ROOT / "web" / "data" / "drivers"
 GA_MODELS = {
-    "stage3_hairpin": ("any_track_hairpins_h16.npz", "Stage 3 car (loops and hairpins)"),
-    "stage3_loops": ("any_track_h8.npz", "Stage 3 car (loops only)"),
+    "stage3_hairpin": ("any_track_hairpins_h16.npz", "Stage 3 car"),
+    "stage3_loops": ("any_track_h8.npz", "Stage 3, loops only"),
 }
 PPO_SENSORS = ("ppo_sensors.zip", "PPO sensor car")
 
