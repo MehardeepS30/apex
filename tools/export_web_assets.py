@@ -1,5 +1,7 @@
 """Export what the browser playground needs, and the fixtures that pin its port of sim/.
 
+    python -m tools.export_web_assets all         everything below plus the track bank
+    python -m tools.export_web_assets bank        sample tracks and random-track bank in web/data/tracks.json
     python -m tools.export_web_assets drivers     driver weights in web/data/drivers/
     python -m tools.export_web_assets fixtures    driver weights, then test fixtures in tests/web/fixtures/
 """
@@ -13,7 +15,7 @@ import numpy as np
 
 from evaluation.benchmark import time_limit_for
 from evo.network import Network, load_genome
-from sim.generator import HAIRPIN_TEST_SEEDS, TEST_SEEDS, held_out_tracks
+from sim.generator import HAIRPIN_TEST_SEEDS, TEST_SEEDS, held_out_tracks, track_from_seed
 from sim.race import Race
 from sim.sensors import Sensors, observe
 from sim.track import Track
@@ -117,8 +119,8 @@ def export_physics_fixtures(out: Path) -> None:
 
 DRIVERS = ROOT / "web" / "data" / "drivers"
 GA_MODELS = {
-    "stage3_hairpin": ("any_track_hairpins_h16.npz", "Stage 3 car (loops and hairpins)"),
-    "stage3_loops": ("any_track_h8.npz", "Stage 3 car (loops only)"),
+    "stage3_hairpin": ("any_track_hairpins_h16.npz", "Stage 3 car"),
+    "stage3_loops": ("any_track_h8.npz", "Stage 3, loops only"),
 }
 PPO_SENSORS = ("ppo_sensors.zip", "PPO sensor car")
 
@@ -206,10 +208,39 @@ def export_driver_fixtures(out: Path, specs: dict[str, dict]) -> None:
     _write(out, rows)
 
 
+TRACK_BANK = ROOT / "web" / "data" / "tracks.json"
+SAMPLES = (
+    ("grand_prix", "Grand Prix"),
+    ("sample_loop", "Sample loop"),
+    ("hand_drawn", "Hand-drawn"),
+    ("hand_drawn_reverse", "Hand-drawn, reversed"),
+    ("his_editor_track", "Editor track"),
+)
+# Unused by training (seeds below 100000) and by every held-out set (100000-400009).
+BANK_EXTRA_SEEDS = tuple(range(500_000, 500_130))
+
+
+def export_track_bank(out: Path) -> None:
+    """Sample tracks plus the playground's random-track bank: the held-out test tracks and 130 fresh ones."""
+    samples = [{"name": n, "label": label, "track": _rounded(Track.load(ROOT / "tracks" / f"{n}.json")).to_dict()} for n, label in SAMPLES]
+    bank = [{"seed": s, "kind": "loop", "track": _rounded(t).to_dict()} for s, t in zip(TEST_SEEDS, held_out_tracks(TEST_SEEDS))]
+    pins = held_out_tracks(HAIRPIN_TEST_SEEDS, "hairpin")
+    bank += [{"seed": s, "kind": "hairpin", "track": _rounded(t).to_dict()} for s, t in zip(HAIRPIN_TEST_SEEDS, pins)]
+    count = len(BANK_EXTRA_SEEDS)
+    for i, seed in enumerate(BANK_EXTRA_SEEDS):
+        kind = "loop" if i % 2 == 0 else "hairpin"
+        track = track_from_seed(seed, 0.3 + 0.7 * i / (count - 1), kind)
+        bank.append({"seed": seed, "kind": kind, "track": _rounded(track).to_dict()})
+    _write(out, {"samples": samples, "bank": bank})
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Export web assets and fixtures")
-    parser.add_argument("what", choices=["drivers", "fixtures", "all"])
+    parser.add_argument("what", choices=["drivers", "bank", "fixtures", "all"])
     args = parser.parse_args()
+    if args.what in ("bank", "all"):
+        export_track_bank(TRACK_BANK)
+        print(f"wrote {TRACK_BANK}")
     if args.what in ("drivers", "all", "fixtures"):
         specs = export_drivers(DRIVERS)
         print(f"wrote drivers to {DRIVERS}")

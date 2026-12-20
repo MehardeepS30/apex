@@ -45,6 +45,28 @@ def test_ga_export_roundtrip(exported):
     assert exported["ppo_sensors"]["actionRepeat"] == 4
 
 
+def test_track_bank_seeds_are_unused(tmp_path):
+    from sim.generator import HAIRPIN_TEST_SEEDS, HELD_OUT, TEST_SEEDS, TRAIN_SEED_LIMIT
+    from tools.export_web_assets import BANK_EXTRA_SEEDS, export_track_bank
+
+    out = tmp_path / "tracks.json"
+    export_track_bank(out)
+    data = json.loads(out.read_text())
+    seeds = [row["seed"] for row in data["bank"]]
+    extra = [s for s in seeds if s not in TEST_SEEDS and s not in HAIRPIN_TEST_SEEDS]
+    assert extra == list(BANK_EXTRA_SEEDS) and len(extra) == 130
+    assert all(s >= 500_000 and s >= TRAIN_SEED_LIMIT and s not in HELD_OUT for s in extra)
+    assert [s for s in seeds if s in TEST_SEEDS] == list(TEST_SEEDS)
+    assert [s for s in seeds if s in HAIRPIN_TEST_SEEDS] == list(HAIRPIN_TEST_SEEDS)
+    assert [s["name"] for s in data["samples"]] == ["grand_prix", "sample_loop", "hand_drawn", "hand_drawn_reverse", "his_editor_track"]
+    for row in data["bank"]:
+        assert not Track.from_dict(row["track"]).self_intersects(), row["seed"]
+    # Samples are the project's own drivable tracks. The reversed hand-drawn track (34 px road) sits on the
+    # edge of the strict fold check at its tightest U, in Python too, so samples are only required to load.
+    for row in data["samples"]:
+        assert Track.from_dict(row["track"]).is_valid
+
+
 def test_runner_semantics_documented():
     runs = json.loads((ROOT / "tests" / "web" / "fixtures" / "drivers.json").read_text())
     ppo_runs = [r for r in runs if r["driver"] == "ppo_sensors"]

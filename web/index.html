@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Apex · draw a track, watch it drive</title>
+    <meta name="description" content="Draw a race track with your mouse or finger and watch cars trained with neuroevolution and PPO drive it." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 26 C10 4 22 4 28 26' fill='none' stroke='%231f2a44' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23d64933'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Apex<span class="dot">.</span></h1>
+      <p class="tagline">Draw a track. Watch it drive.</p>
+      <a class="repo" href="https://github.com/MehardeepS30/apex">how it works ↗</a>
+    </header>
+
+    <main>
+      <section class="board">
+        <div class="toolbar" role="toolbar" aria-label="Playground controls">
+          <label class="field">
+            <span>track</span>
+            <select id="samples" aria-label="Sample tracks"></select>
+          </label>
+          <button id="random" type="button" title="A random generated track">🎲 random</button>
+          <label class="field width">
+            <span>road width <output id="width-value">70</output></span>
+            <input id="width" type="range" min="30" max="160" step="5" value="70" />
+          </label>
+          <label class="field">
+            <span>driver</span>
+            <select id="driver" aria-label="Driver"></select>
+          </label>
+          <div class="speed" role="group" aria-label="Speed">
+            <button type="button" data-speed="1" class="on">1×</button>
+            <button type="button" data-speed="2">2×</button>
+            <button type="button" data-speed="4">4×</button>
+          </div>
+          <button id="go" type="button" class="primary" disabled>▶ go</button>
+          <button id="share" type="button" title="Copy a link to this track">⤴ share</button>
+        </div>
+
+        <div class="paper">
+          <canvas id="track" width="1100" height="750" aria-label="Track canvas: draw a track here"></canvas>
+          <p id="message" class="message" role="status" aria-live="polite">loading…</p>
+        </div>
+      </section>
+
+      <aside>
+        <h2>leaderboard</h2>
+        <table id="leaderboard">
+          <thead>
+            <tr><th></th><th>driver</th><th>status</th><th>course</th><th>time</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+
+        <h2>how to play</h2>
+        <ol class="howto">
+          <li>Draw a road on the paper. End near where you started to make a loop.</li>
+          <li>Pick a driver, or race them all, and press <b>go</b>.</li>
+          <li>Too twisty? Widen the road. Proud of it? <b>share</b> the link.</li>
+        </ol>
+
+        <h2>the drivers</h2>
+        <ul class="drivers">
+          <li><i style="--c: var(--stage3)"></i><b>Stage 3 car</b>: a 210-weight network evolved by a genetic algorithm on random loops and hairpins.</li>
+          <li><i style="--c: var(--loops)"></i><b>Stage 3, loops only</b>: 106 weights, never trained on hairpins.</li>
+          <li><i style="--c: var(--ppo)"></i><b>PPO sensor car</b>: a 64-64 network trained with PPO.</li>
+        </ul>
+        <p class="fine">
+          All three see the same nine distance sensors and their speed. They run on the same physics as the Python
+          simulator, ported line for line and checked step by step by tests.
+        </p>
+      </aside>
+    </main>
+
+    <noscript>The playground needs JavaScript.</noscript>
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
