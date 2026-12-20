@@ -1,0 +1,9 @@
+{
+  "name": "apex",
+  "private": true,
+  "type": "module",
+  "description": "Browser playground tests. No dependencies: run with Node's built-in test runner.",
+  "scripts": {
+    "test": "node --test tests/web/*.test.mjs"
+  }
+}
