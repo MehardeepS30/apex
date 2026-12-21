@@ -1,25 +1,17 @@
-started: 2026-12-20 23:57:16
-GPU: NVIDIA GeForce RTX 4070 Laptop GPU
-PPO pixels on cuda: 1,685,669 parameters, 22 envs, 5,000,000 steps, logging to runs\ppo_pixels
-  250,008 steps: validation finish 67%, progress 69% (best 67%)
-  500,016 steps: validation finish 67%, progress 72% (best 67%)
-  750,002 steps: validation finish 70%, progress 76% (best 70%)
-1,000,010 steps: validation finish 70%, progress 79% (best 70%)
-1,250,018 steps: validation finish 70%, progress 79% (best 70%)
-1,500,004 steps: validation finish 70%, progress 79% (best 70%)
-1,750,012 steps: validation finish 73%, progress 80% (best 73%)
-2,000,020 steps: validation finish 67%, progress 75% (best 73%)
-2,250,006 steps: validation finish 63%, progress 69% (best 73%)
-2,500,014 steps: validation finish 60%, progress 69% (best 73%)
-2,750,000 steps: validation finish 63%, progress 77% (best 73%)
-3,000,008 steps: validation finish 67%, progress 80% (best 73%)
-3,250,016 steps: validation finish 70%, progress 79% (best 73%)
-3,500,002 steps: validation finish 67%, progress 75% (best 73%)
-3,750,010 steps: validation finish 73%, progress 79% (best 73%)
-4,000,018 steps: validation finish 70%, progress 85% (best 73%)
-4,250,004 steps: validation finish 67%, progress 77% (best 73%)
-4,500,012 steps: validation finish 73%, progress 81% (best 73%)
-4,750,020 steps: validation finish 70%, progress 80% (best 73%)
-5,000,006 steps: validation finish 73%, progress 80% (best 73%)
-Done in 1.52 h (916 steps/s). Best: runs\ppo_pixels\best.zip
-train_ppo exit code: 0  finished: 2026-12-21 01:28:46
+started: 2026-12-21 01:30:35  (corrected run: --envs 12 --lr 1e-4)
+PPO pixels on cuda: 1,685,669 parameters, 12 envs, 5,000,000 steps, logging to runs\ppo_pixels_v2
+  250,008 steps: validation finish 63%, progress 72% (best 63%)
+  500,004 steps: validation finish 67%, progress 71% (best 67%)
+  750,000 steps: validation finish 67%, progress 74% (best 67%)
+1,000,008 steps: validation finish 83%, progress 88% (best 83%)
+1,250,004 steps: validation finish 87%, progress 92% (best 87%)
+1,500,000 steps: validation finish 97%, progress 97% (best 97%)
+1,750,008 steps: validation finish 87%, progress 93% (best 97%)
+2,000,004 steps: validation finish 97%, progress 98% (best 97%)
+2,250,000 steps: validation finish 87%, progress 95% (best 97%)
+2,500,008 steps: validation finish 90%, progress 96% (best 97%)
+2,750,004 steps: validation finish 87%, progress 93% (best 97%)
+3,000,000 steps: validation finish 83%, progress 90% (best 97%)
+3,250,008 steps: validation finish 77%, progress 86% (best 97%)
+3,500,004 steps: validation finish 73%, progress 80% (best 97%)
+stopped at about 3.5M of 5M steps (the session running it was closed); the kept checkpoint is from 2,000,004 steps

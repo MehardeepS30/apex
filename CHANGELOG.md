@@ -13,7 +13,7 @@ First public release.
 ### PPO (Stage 4)
 - Gymnasium environment with sensor and camera observations.
 - PPO sensor car: every held-out drive finished.
-- PPO camera car: 5M steps on an RTX 4070; 94% of unseen loops, 30% of unseen hairpins.
+- PPO camera car: every unseen loop and 90% of unseen hairpins, after a second training run with smaller updates.
 
 ### Playground and repository
 - Browser playground on GitHub Pages: draw a track, race the trained cars, share tracks as links.

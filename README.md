@@ -25,9 +25,9 @@ Each driver ran the same 78 held-out drives: 50 random loops, 20 random hairpin 
 |---|---|---|---|---|---|---|---|
 | 🥇 | **PPO sensor car** | 10 numbers (9 sensors + speed) | PPO | 50/50 | 20/20 | 8/8 | **100%** |
 | 🥈 | **Stage 3 car** | 10 numbers (9 sensors + speed) | genetic algorithm | 48/50 | 19/20 | 8/8 | **96%** |
-| 🥉 | **PPO camera car** | 84x84 camera, 4 frames | PPO | 47/50 | 6/20 | 3/8 | **72%** |
+| 🥉 | **PPO camera car** | 84x84 camera, 4 frames | PPO | 50/50 | 18/20 | 4/8 | **92%** |
 
-The camera car learns from raw pixels with 1.69M parameters. It is as good as the others on ordinary circuits (94%), but tight hairpins still beat it.
+The camera car sees nothing but pixels, and it finishes every unseen loop and 18 of 20 hairpin courses. Very narrow roads still beat it: all four hand-drawn drives it failed are on roads 30 to 34 px wide, against 70 px for the ones it finished.
 
 ## How it works
 
@@ -51,7 +51,7 @@ The camera car learns from raw pixels with 1.69M parameters. It is as good as th
 ![First try vs after hairpin training](docs/first_try.png)
 
 - **PPO on sensors took 200,000 steps** (about 5 minutes on a CPU) to finish every validation track.
-- **Pixels are harder.** The camera car trained for 5M steps on an RTX 4070 in 1.5 hours. Its validation score peaked at 73% and then wobbled. The PPO updates were too big for it (KL about 0.05, a third of samples clipped). The details are in [docs/details.md](docs/details.md#stage-4-the-camera-car).
+- **Pixels needed gentler training.** The first camera car trained for 5M steps and stalled: 72% of the 78 drives, and only 6 of 20 hairpins. Its PPO updates were too big (KL up to 0.1, a third of samples clipped). A second run with a lower learning rate and fewer parallel environments reached 92% with a checkpoint from 2M steps. The numbers are in [docs/details.md](docs/details.md#stage-4-the-camera-car).
 
 ## Run it yourself
 

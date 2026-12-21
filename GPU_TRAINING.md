@@ -43,15 +43,17 @@ train_pixels_gpu.bat
 or the same thing by hand:
 
 ```
-python -m rl.train_ppo --mode pixels --steps 5000000 --envs 12 --subproc --eval-every 250000 --name ppo_pixels
+python -m rl.train_ppo --mode pixels --steps 5000000 --envs 12 --lr 1e-4 --subproc --eval-every 250000 --name ppo_pixels
 ```
 
 - Every 250,000 steps it prints the finish rate on the 30 validation tracks and saves the best policy to
   `runs/ppo_pixels/best.zip`.
 - Watch the curves live with `tensorboard --logdir runs` and open http://localhost:6006.
-- More envs run faster, but each PPO update then trains on more samples, so the policy moves further per
-  update. The released camera car used 22 envs on a 24-core i9-14900HX. That run is about 1,200 steps/s and
-  1.5 hours, with large updates: see [docs/details.md](docs/details.md#stage-4-the-camera-car).
+- These are the settings that made the released camera car. With 22 envs and the default learning rate
+  (2.5e-4) training ran faster but stalled at a much worse car: see
+  [docs/details.md](docs/details.md#stage-4-the-camera-car).
+- The best policy came at 2M steps, about 40 minutes in on an i9-14900HX. The scores fell after that, so
+  stopping early costs little.
 - Ctrl+C stops the run at any time; `best.zip` is kept.
 
 ## 4. Watch it, score it, publish it

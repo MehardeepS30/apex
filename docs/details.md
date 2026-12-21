@@ -130,22 +130,38 @@ python -m rl.benchmark models/ppo_sensors.zip
 
 The camera car sees an 84×84 grayscale patch of the track (road white, everything else black) that rides with the car. It's rotated so the car always points up, with most of the view ahead. The last 4 frames are stacked so it can tell its speed. The network is the Atari CNN: 3 convolution layers and a 512-unit layer, 1.69M parameters.
 
-**The run.** 5M steps with 22 parallel environments on an RTX 4070 Laptop GPU and an i9-14900HX ([GPU_TRAINING.md](../GPU_TRAINING.md)). It took 1.52 hours, averaging 916 steps/s; about 1,200 steps/s once nothing else was using the CPU. The CPU sets the pace, because the CNN keeps the GPU only 10 to 20% busy. The console output and the validation curve are in [`results/`](../results/).
+It took two runs on an RTX 4070 Laptop GPU and an i9-14900HX to get a good camera car. The CPU sets the pace, because the CNN keeps the GPU only 10 to 20% busy. Validation curves, console output and training metrics for both are in [`results/`](../results/).
 
-![Validation curve](validation_sketch.png)
+![Validation curves of both runs](validation_sketch.png)
 
-**Results.** The kept checkpoint (4.5M steps, 73% of validation tracks finished) is `models/ppo_pixels.zip`. On the held-out tracks it finished 47 of 50 loops (mean lap 7.9 s), 6 of 20 hairpin courses and 3 of 8 hand-drawn drives. On the hand-drawn track itself it crashes at the first hairpin, 7% of the way round.
+| | Run 1 | Run 2 (released) |
+|---|---|---|
+| Parallel environments | 22 | 12 |
+| Learning rate | 2.5e-4 | 1e-4 |
+| Samples and gradient steps per update | 5,632 and 44 | 3,072 and 24 |
+| Steps trained | 5M (1.5 hours) | about 3.5M of a planned 5M |
+| Kept checkpoint | 4.5M steps | 2M steps (40 minutes in) |
+| Validation tracks finished | 73% | **97%** |
+| Unseen loops | 47 of 50 | **50 of 50** |
+| Unseen hairpin courses | 6 of 20 | **18 of 20** |
+| Hand-drawn drives | 3 of 8 | **4 of 8** |
 
-**What went wrong.** From the TensorBoard logs:
+**What went wrong in run 1.** Averages from the training logs ([`ppo_pixels_diagnostics.csv`](../results/ppo_pixels_diagnostics.csv)):
 
-| Steps | 0–250k | 0.5–1M | 1–1.5M | 1.5–2M | 2–2.5M | 2.5–3M |
-|---|---|---|---|---|---|---|
-| Training reward per episode | 3.2 | 10.6 | **12.0** | 10.7 | 10.7 | 9.7 |
-| Approximate KL per update | 0.012 | 0.029 | 0.043 | 0.052 | 0.051 | 0.047 |
-| Fraction of samples clipped | 0.13 | 0.23 | 0.28 | 0.30 | 0.28 | 0.29 |
-| Policy action std | 0.98 | 0.95 | 0.95 | 0.99 | 1.01 | 1.02 |
+| Steps | 0–0.5M | 0.5–1M | 1–1.5M | 1.5–2M | 2–2.5M | 2.5–3M | 3–3.5M |
+|---|---|---|---|---|---|---|---|
+| Reward per episode, run 1 | 5.7 | 10.6 | **12.0** | 10.7 | 10.6 | 10.9 | 11.8 |
+| Reward per episode, run 2 | 6.2 | 10.6 | 14.4 | **15.8** | 15.4 | 14.9 | 14.4 |
+| KL per update, run 1 | 0.016 | 0.029 | 0.043 | 0.052 | 0.051 | 0.054 | 0.070 |
+| KL per update, run 2 | 0.007 | 0.012 | 0.015 | 0.017 | 0.020 | 0.024 | 0.026 |
+| Samples clipped, run 1 | 16% | 23% | 28% | 30% | 28% | 29% | 31% |
+| Samples clipped, run 2 | 7% | 11% | 13% | 14% | 16% | 18% | 19% |
 
-The training reward peaked around 1.5M steps and then slid. Each update moved the policy a long way: KL about 0.05 and close to a third of samples clipped, where 0.01–0.02 and 10–20% are typical for PPO. With 22 envs, each update trains on 5,632 samples, 44 minibatches of 512, against about 24 with the guide's 12 envs. The exploration noise never shrank either: the entropy bonus kept the action standard deviation near 1.0 on actions that only span −1 to 1. A second run with smaller updates (12 envs, learning rate 1e-4) tests that diagnosis.
+Run 1's reward stalled once each update was moving the policy a long way: KL above 0.04 and close to a third of samples clipped, where about 0.01 to 0.02 and 10 to 20% are typical for PPO. Run 2 took smaller steps and kept improving to 2M steps. Its own updates then grew past a KL of 0.02, and its scores slid. A learning rate that decays over the run is the obvious next thing to try.
+
+Three cautions. Run 2 changed the learning rate and the number of environments together, so the logs can't say which one mattered more. Each run is a single seed. And run 2 was cut off at about 3.5M steps, when the session running it closed, so its last 1.5M steps are unknown.
+
+**What still beats it: narrow roads.** Of the 8 hand-drawn drives, the camera car finishes the four on 70 px roads (the Grand Prix and the sample loop, both ways) and crashes in the four on 30 to 34 px roads. On the hand-drawn track it now gets through the first hairpin and crashes at the second, 16% of the way round.
 
 ## The playground
 

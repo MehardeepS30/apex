@@ -3,7 +3,7 @@
     python -m tools.make_figures pipeline     docs/pipeline_sketch.png
     python -m tools.make_figures first_try    docs/first_try.png       loops-only car vs hairpin car on the hand-drawn track
     python -m tools.make_figures camera       docs/camera_sketch.png   what the camera car sees
-    python -m tools.make_figures validation   docs/validation_sketch.png   from results/ppo_pixels_validation.csv
+    python -m tools.make_figures validation   docs/validation_sketch.png   both camera runs, from results/
     python -m tools.make_figures banner       docs/apex_banner.png and docs/social_preview.png (camera car's line)
 
 Text uses Ink Free (ships with Windows), falling back to Segoe Print or Comic Sans. Fonts are only rendered, never stored.
@@ -242,24 +242,32 @@ def fig_camera(out: Path) -> None:
     plt.close(fig)
 
 
-def fig_validation(out: Path, csv_path: Path) -> None:
-    rows = list(csv.DictReader(csv_path.open()))
-    steps = np.array([int(r["steps"]) for r in rows]) / 1e6
-    finish = np.array([float(r["finish_rate"]) for r in rows]) * 100
-    progress = np.array([float(r["mean_progress"]) for r in rows]) * 100
+def read_validation(path: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Steps (millions), finish rate (%) and mean progress (%) from a validation.csv."""
+    rows = list(csv.DictReader(path.open()))
+    columns = (np.array([float(r[k]) for r in rows]) for k in ("steps", "finish_rate", "mean_progress"))
+    steps, finish, progress = columns
+    return steps / 1e6, finish * 100, progress * 100
+
+
+def fig_validation(out: Path, csv_path: Path, first_run: Path) -> None:
+    steps, finish, progress = read_validation(csv_path)
+    old_steps, old_finish, _ = read_validation(first_run)
     with plt.xkcd(scale=0.8, length=120, randomness=2):
         plt.rcParams["font.family"] = FONT
         fig, ax = plt.subplots(figsize=(10, 4.6), dpi=100, facecolor=PAPER)
         ax.set_facecolor(PAPER)
-        ax.plot(steps, progress, color=BLUE, lw=2, label="average progress round the track")
-        ax.plot(steps, finish, color=RED, lw=2.5, label="tracks finished")
+        ax.plot(old_steps, old_finish, color=PENCIL, lw=2, label="run 1: big updates")
+        ax.plot(steps, finish, color=RED, lw=2.8, label="run 2: smaller updates")
         best = int(np.lexsort((progress, finish))[-1])
-        ax.annotate(f"kept this one:\n{finish[best]:.0f}% finished", xy=(steps[best], finish[best]), xytext=(steps[best] - 1.6, 45), color=RED, fontsize=13, arrowprops=dict(arrowstyle="->", color=RED, lw=1.5))
-        ax.set_ylim(0, 100)
+        ax.annotate(f"kept this one:\n{finish[best]:.0f}% finished", xy=(steps[best], finish[best]), xytext=(steps[best] + 0.75, 103), va="center", color=RED, fontsize=13, arrowprops=dict(arrowstyle="->", color=RED, lw=1.5))
+        ax.annotate("stopped here", xy=(steps[-1], finish[-1]), xytext=(steps[-1] + 0.15, finish[-1] - 22), color=RED, fontsize=11, arrowprops=dict(arrowstyle="->", color=RED, lw=1.2))
+        ax.set_ylim(0, 112)
+        ax.set_yticks(range(0, 101, 20))
         ax.set_xlabel("training steps (millions)")
-        ax.set_ylabel("% of 30 validation tracks")
+        ax.set_ylabel("% of 30 validation tracks finished")
         ax.set_title("the camera car, learning from pixels", loc="left", fontsize=15)
-        ax.legend(loc="lower right", frameon=False, fontsize=11)
+        ax.legend(loc="lower left", frameon=False, fontsize=12)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
         fig.tight_layout()
@@ -312,7 +320,7 @@ def main() -> None:
         "pipeline": lambda: fig_pipeline(DOCS / "pipeline_sketch.png"),
         "first_try": lambda: fig_first_try(DOCS / "first_try.png"),
         "camera": lambda: fig_camera(DOCS / "camera_sketch.png"),
-        "validation": lambda: fig_validation(DOCS / "validation_sketch.png", args.csv),
+        "validation": lambda: fig_validation(DOCS / "validation_sketch.png", args.csv, ROOT / "results" / "ppo_pixels_run1_validation.csv"),
         "banner": lambda: fig_banner(DOCS / "apex_banner.png", DOCS / "social_preview.png", args.model),
     }
     for name in jobs if args.what == "all" else [args.what]:

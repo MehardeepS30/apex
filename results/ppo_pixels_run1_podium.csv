@@ -1,0 +1,4 @@
+driver,set,finished,total,finish_rate,crash_rate,mean_progress,mean_lap_s
+ppo_pixels_run1,loops,47,50,0.94,0.04,0.9585,7.91
+ppo_pixels_run1,hairpins,6,20,0.3,0.4,0.4933,23.48
+ppo_pixels_run1,hand,3,8,0.375,0.5,0.5594,10.83
