@@ -97,7 +97,7 @@ def main() -> None:
                 f"mean lap {scores.mean_lap_time[0]:.1f} s; "
                 f"{pins.finish_rate[0]:.0%} of {len(hairpins)} unseen hairpin tracks; "
                 f"hand-drawn {int(drawn.finished.sum())} of {len(hand)} "
-                f"(Grand Prix, sample loop, your drawing, then each reversed: {drawn.finished[:, 0].astype(int).tolist()})"
+                f"(Grand Prix, sample loop, the hand-drawn track, then each reversed: {drawn.finished[:, 0].astype(int).tolist()})"
             )
 
 

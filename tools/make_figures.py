@@ -312,7 +312,7 @@ def fig_banner(out: Path, social: Path, model: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Make the README figures")
-    parser.add_argument("what", choices=["pipeline", "first_try", "camera", "validation", "banner", "all"])
+    parser.add_argument("what", nargs="+", choices=["pipeline", "first_try", "camera", "validation", "banner", "all"])
     parser.add_argument("--model", type=Path, default=ROOT / "models" / "ppo_pixels.zip")
     parser.add_argument("--csv", type=Path, default=ROOT / "results" / "ppo_pixels_validation.csv")
     args = parser.parse_args()
@@ -323,7 +323,7 @@ def main() -> None:
         "validation": lambda: fig_validation(DOCS / "validation_sketch.png", args.csv, ROOT / "results" / "ppo_pixels_run1_validation.csv"),
         "banner": lambda: fig_banner(DOCS / "apex_banner.png", DOCS / "social_preview.png", args.model),
     }
-    for name in jobs if args.what == "all" else [args.what]:
+    for name in jobs if "all" in args.what else args.what:
         jobs[name]()
         print(f"made {name}")
 

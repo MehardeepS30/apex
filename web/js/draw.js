@@ -45,7 +45,8 @@ export function strokeToTrack(points, width) {
   if (pts.length < 2 || length < MIN_STROKE) return { track: null, error: MESSAGES.longer };
   const loop = closeLoop(pts);
   const closed = loop.closed;
-  const controls = resample(loop.points, CONTROL_SPACING, closed);
+  // Whole hundredths of a pixel, the precision links and track files carry, so a shared track is the same track.
+  const controls = resample(loop.points, CONTROL_SPACING, closed).map((p) => p.map((v) => Math.round(v * 100) / 100));
   if (controls.length < (closed ? 3 : 2)) return { track: null, error: MESSAGES.longer };
   const track = new Track(controls, width, closed);
   return { track, error: track.selfIntersects() ? MESSAGES.fold : null };
@@ -63,14 +64,16 @@ function checksum(text) {
 
 const toBase64Url = (text) => btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
-/** Pack a track into URL-safe text: "w<width>;c<0|1>;x,y;x,y…|<checksum>", base64url-encoded. */
+/** Pack a track, without losing precision, into URL-safe text: "w<width>;c<0|1>;x,y;x,y…|<checksum>", base64url-encoded. */
 export function encodeTrack(track) {
-  const points = track.controlPoints.map(([x, y]) => `${Math.round(x)},${Math.round(y)}`).join(";");
-  const payload = `w${Math.round(track.width)};c${track.closed ? 1 : 0};${points}`;
+  const points = track.controlPoints.map(([x, y]) => `${Math.round(x * 100) / 100},${Math.round(y * 100) / 100}`).join(";");
+  const payload = `w${track.width};c${track.closed ? 1 : 0};${points}`;
   return toBase64Url(`${payload}|${checksum(payload)}`);
 }
 
-const PAYLOAD = /^(w(\d{1,3});c([01])((?:;-?\d{1,5},-?\d{1,5})+))\|([0-9a-z]{1,7})$/;
+const NUMBER = String.raw`-?\d{1,5}(?:\.\d{1,2})?`; // whole pixels in older links
+const PAYLOAD = new RegExp(String.raw`^(w(\d{1,3}(?:\.\d{1,17})?);c([01])((?:;${NUMBER},${NUMBER})+))\|([0-9a-z]{1,7})$`);
+const MAX_LINK_POINTS = 500;
 
 /** The track in a share link, or null for anything malformed, truncated or out of range. */
 export function decodeTrack(text) {
@@ -83,8 +86,9 @@ export function decodeTrack(text) {
     const closed = match[3] === "1";
     const points = match[4].slice(1).split(";").map((pair) => pair.split(",").map(Number));
     const inWorld = points.every(([x, y]) => x >= -200 && x <= WORLD.width + 200 && y >= -200 && y <= WORLD.height + 200);
-    if (width < 10 || width > 400 || !inWorld || points.length < (closed ? 3 : 2)) return null;
-    return new Track(points, width, closed);
+    if (width < 10 || width > 400 || !inWorld || points.length < (closed ? 3 : 2) || points.length > MAX_LINK_POINTS) return null;
+    const track = new Track(points, width, closed);
+    return track.length >= MIN_STROKE ? track : null;
   } catch {
     return null;
   }

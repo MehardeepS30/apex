@@ -1,6 +1,6 @@
 # Apex in detail
 
-The [README](../README.md) is the short version. This page has the full record: how each stage works, the settings, and every result table.
+The [README](../README.md) is the short version. This page has the full record: how each stage works, the settings, and every result table. Results for the cars in `models/` can be re-run with `python -m tools.podium` and `python -m evaluation.benchmark`. Numbers for networks that aren't in `models/` (the other sizes and seeds below) and training times for Stages 2 to 4's sensor car are notes from development, and their logs aren't in the repo.
 
 - [The simulator](#the-simulator)
 - [Stage 2: neuroevolution on one track](#stage-2-neuroevolution-on-one-track)
@@ -111,7 +111,7 @@ A 16-unit network trained on the mix for 50 generations, then fine-tuned for 40 
 | 16 hidden, loops + hairpins | 100% | 90% | 4 of 6 (fails the hand-drawn track both ways) |
 | `any_track_hairpins_h16` (fine-tuned) | 96% | 95% | **6 of 6** |
 
-The fine-tuned car laps the hand-drawn track in 26.8 s as drawn and 26.2 s reversed. The trade is two of the 50 loop tracks. A second test track, `tracks/his_editor_track.json`, was rebuilt from a screenshot of a track drawn in the editor (road 30 px, a long straight into a tight hairpin). `any_track_h8` crashes into that hairpin at 27%, while the hairpin car laps it in 12.2 s (11.5 s reversed).
+The fine-tuned car laps the hand-drawn track in 26.8 s as drawn and 26.2 s reversed. The trade is two of the 50 loop tracks. A second test track, `tracks/editor_track.json`, was rebuilt from a screenshot of a track drawn in the editor (road 30 px, a long straight into a tight hairpin). `any_track_h8` crashes into that hairpin at 27%, while the hairpin car laps it in 12.2 s (11.5 s reversed).
 
 ## Stage 4: PPO
 
@@ -161,7 +161,9 @@ Run 1's reward stalled once each update was moving the policy a long way: KL abo
 
 Three cautions. Run 2 changed the learning rate and the number of environments together, so the logs can't say which one mattered more. Each run is a single seed. And run 2 was cut off at about 3.5M steps, when the session running it closed, so its last 1.5M steps are unknown.
 
-**What still beats it: narrow roads.** Of the 8 hand-drawn drives, the camera car finishes the four on 70 px roads (the Grand Prix and the sample loop, both ways) and crashes in the four on 30 to 34 px roads. On the hand-drawn track it now gets through the first hairpin and crashes at the second, 16% of the way round.
+Validation already separates the two runs (97% against 73%), and the held-out tracks agree.
+
+**Its weak spot: very narrow roads.** All six drives it fails are on roads under 35 px wide: two hairpin courses (28.8 and 32.8 px) and the four hand-drawn drives on 30 to 34 px roads. It isn't hopeless there, since it finishes six other hairpin courses under 35 px, but it never misses on anything wider. On the hand-drawn track it now gets through the first hairpin and crashes at the second, 16% of the way round.
 
 ## The playground
 

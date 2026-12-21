@@ -22,7 +22,7 @@ from sim.track import Track
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "web" / "fixtures"
-FIXTURE_TRACK_NAMES = ("grand_prix", "sample_loop", "hand_drawn", "his_editor_track", "loop_100049", "hairpin_300019")
+FIXTURE_TRACK_NAMES = ("grand_prix", "sample_loop", "hand_drawn", "editor_track", "loop_100049", "hairpin_300019")
 
 
 def _rounded(track: Track) -> Track:
@@ -107,7 +107,7 @@ def export_physics_fixtures(out: Path) -> None:
         ("hand_drawn scripted", "hand_drawn", scripted_controls, False),
         ("grand_prix coasting", "grand_prix", coasting_controls, False),
         ("sample_loop centerline driver", "sample_loop", centerline_controls, True),
-        ("his_editor_track centerline driver", "his_editor_track", centerline_controls, True),
+        ("editor_track centerline driver", "editor_track", centerline_controls, True),
     ]
     rows = []
     for name, track_name, controls, closed_loop in cases:
@@ -200,7 +200,7 @@ def drive_exported(track: Track, spec: dict) -> dict:
 def export_driver_fixtures(out: Path, specs: dict[str, dict]) -> None:
     tracks = fixture_tracks()
     rows = []
-    for driver in ("stage3_hairpin", "ppo_sensors"):
+    for driver in specs:
         for track_name in ("grand_prix", "hand_drawn", "loop_100049", "hairpin_300019"):
             track = tracks[track_name]
             run = drive_exported(track, specs[driver])
@@ -214,7 +214,7 @@ SAMPLES = (
     ("sample_loop", "Sample loop"),
     ("hand_drawn", "Hand-drawn"),
     ("hand_drawn_reverse", "Hand-drawn, reversed"),
-    ("his_editor_track", "Editor track"),
+    ("editor_track", "Editor track"),
 )
 # Unused by training (seeds below 100000) and by every held-out set (100000-400009).
 BANK_EXTRA_SEEDS = tuple(range(500_000, 500_130))

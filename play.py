@@ -3,7 +3,7 @@
     python play.py runs/grand_prix_h16_s0/best.npz tracks/grand_prix.json
     python play.py runs/grand_prix_h16_s0/best.npz tracks/grand_prix.json --gif docs/best.gif
     python play.py models/random_h16.npz --seed 42 --difficulty 0.8     a fresh random track
-    python play.py tracks/my_track.json                                    the default car on your track
+    python play.py tracks/my_track.json                                    the default car on a saved track
 
 R restarts, V toggles the sensor rays, Esc quits.
 """

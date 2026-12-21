@@ -37,12 +37,14 @@ const state = {
   error: null,
   label: "",
   stroke: null,
+  pointer: null,
   runners: [],
   running: false,
   finished: false,
   speed: 1,
   acc: 0,
   last: 0,
+  raf: 0,
   seed: 1,
 };
 
@@ -62,8 +64,10 @@ function refreshControls() {
 
 // ---------- tracks ----------
 
-function setTrack(track, { trusted, label, keepMessage = false }) {
+function setTrack(track, { trusted, label, keepMessage = false, fromLink = false }) {
   stopRace();
+  // The address bar must never point at a track that's no longer on the paper.
+  if (!fromLink && location.hash) history.replaceState(null, "", location.pathname + location.search);
   state.track = track;
   state.trusted = trusted;
   state.label = label;
@@ -93,7 +97,9 @@ function toWorld(event) {
 }
 
 canvas.addEventListener("pointerdown", (event) => {
+  if (state.stroke || !event.isPrimary || event.button !== 0) return; // one finger or the main button draws
   stopRace();
+  state.pointer = event.pointerId;
   state.stroke = [toWorld(event)];
   try {
     canvas.setPointerCapture(event.pointerId); // keep the stroke going if the pointer leaves the canvas
@@ -105,7 +111,7 @@ canvas.addEventListener("pointerdown", (event) => {
 });
 
 canvas.addEventListener("pointermove", (event) => {
-  if (!state.stroke) return;
+  if (!state.stroke || event.pointerId !== state.pointer) return;
   const p = toWorld(event);
   const last = state.stroke[state.stroke.length - 1];
   if (Math.hypot(p[0] - last[0], p[1] - last[1]) >= 3) {
@@ -114,8 +120,8 @@ canvas.addEventListener("pointermove", (event) => {
   }
 });
 
-function endStroke() {
-  if (!state.stroke) return;
+function endStroke(event) {
+  if (!state.stroke || event.pointerId !== state.pointer) return;
   const stroke = state.stroke;
   state.stroke = null;
   const { track, error } = strokeToTrack(stroke, Number(ui.width.value));
@@ -147,10 +153,11 @@ function startRace() {
   state.last = performance.now();
   say(state.runners.length > 1 ? "and they're off" : `${state.runners[0].driver.label} is driving`);
   refreshControls();
-  requestAnimationFrame(frame);
+  state.raf = requestAnimationFrame(frame);
 }
 
 function stopRace() {
+  cancelAnimationFrame(state.raf);
   state.running = false;
   refreshControls();
 }
@@ -171,7 +178,7 @@ function frame(now) {
     refreshControls();
     return;
   }
-  requestAnimationFrame(frame);
+  state.raf = requestAnimationFrame(frame);
 }
 
 function ranked() {
@@ -449,8 +456,10 @@ function loadFromHash() {
   const hash = location.hash.startsWith("#t=") ? location.hash.slice(3) : null;
   const shared = hash ? decodeTrack(hash) : null;
   if (shared) {
-    ui.samples.value = "";
-    setTrack(shared, { trusted: false, label: "shared track" });
+    // A shared sample is still the project's own track, so it skips the fold check like the original.
+    const sample = state.samples.find((s) => encodeTrack(Track.fromDict(s.track)) === hash);
+    ui.samples.value = sample?.name ?? "";
+    setTrack(shared, { trusted: Boolean(sample), label: sample?.label ?? "shared track", fromLink: true });
     return;
   }
   const gp = state.samples.find((s) => s.name === "grand_prix") ?? state.samples[0];

@@ -27,7 +27,7 @@ Each driver ran the same 78 held-out drives: 50 random loops, 20 random hairpin 
 | 🥈 | **Stage 3 car** | 10 numbers (9 sensors + speed) | genetic algorithm | 48/50 | 19/20 | 8/8 | **96%** |
 | 🥉 | **PPO camera car** | 84x84 camera, 4 frames | PPO | 50/50 | 18/20 | 4/8 | **92%** |
 
-The camera car sees nothing but pixels, and it finishes every unseen loop and 18 of 20 hairpin courses. Very narrow roads still beat it: all four hand-drawn drives it failed are on roads 30 to 34 px wide, against 70 px for the ones it finished.
+The camera car sees nothing but pixels, and it finishes every unseen loop and 18 of 20 hairpin courses. Very narrow roads are its weak spot: all six drives it failed are on roads under 35 px wide, half the width of an ordinary one.
 
 ## How it works
 
@@ -44,13 +44,13 @@ The camera car sees nothing but pixels, and it finishes every unseen loop and 18
 ## Pit notes
 
 - **One track is easy to memorise.** Evolved on the Grand Prix alone, the Stage 2 car finished only 74% of unseen tracks. Four fresh random tracks per generation took it to 100%.
-- **Smaller was better.** 8 hidden units (106 weights) finished all 50 unseen loops. Networks of 32 units overfit to the generator's corners.
-- **My hand-drawn track beat every network.** Its hairpins are far tighter than anything the generator made. Every Stage 3 car crashed at the first one, 9% of the way round.
+- **Smaller was better.** 8 hidden units (106 weights) finished all 50 unseen loops. The bigger networks I tried did no better.
+- **My hand-drawn track broke it.** Its hairpins are far tighter than anything the generator made. The car that finished every unseen loop crashed at the first one, 9% of the way round.
 - **Hairpin courses in training fixed it.** The fine-tuned car laps it in 26.8 s, braking hard before every U-turn:
 
 ![First try vs after hairpin training](docs/first_try.png)
 
-- **PPO on sensors took 200,000 steps** (about 5 minutes on a CPU) to finish every validation track.
+- **PPO had it easy with sensors.** Given the same 10 numbers, a 64-64 network finishes all 78 drives, hand-drawn track included.
 - **Pixels needed gentler training.** The first camera car trained for 5M steps and stalled: 72% of the 78 drives, and only 6 of 20 hairpins. Its PPO updates were too big (KL up to 0.1, a third of samples clipped). A second run with a lower learning rate and fewer parallel environments reached 92% with a checkpoint from 2M steps. The numbers are in [docs/details.md](docs/details.md#stage-4-the-camera-car).
 
 ## Run it yourself
@@ -66,11 +66,11 @@ python play.py models/ppo_sensors.zip tracks/hand_drawn.json   # watch a trained
 python -m tools.podium                          # re-run the podium benchmark
 ```
 
-To run the playground locally, use `python -m http.server 8765 --directory web` and open http://localhost:8765. The browser tests are `npm test` (Node 20+, no dependencies).
+To run the playground locally, use `python -m http.server 8765 --directory web` and open http://localhost:8765. The browser tests are `npm test` (Node 22+, no dependencies).
 
 ## Limitations
 
-- **One training run per result.** A track or two either way is within run-to-run noise. Stage 5 repeats each run with 3 seeds.
+- **One training run per result.** A track or two either way is within run-to-run noise. Repeating each run with 3 seeds is the next step.
 - **2D arcade physics.** There's no tyre slip, no other traffic, and only a top-down view.
 - **Separate tracks for choosing and for reporting.** Checkpoints were chosen on 30 validation tracks. The podium uses different held-out tracks.
 

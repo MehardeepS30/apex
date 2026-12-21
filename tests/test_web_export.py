@@ -45,6 +45,18 @@ def test_ga_export_roundtrip(exported):
     assert exported["ppo_sensors"]["actionRepeat"] == 4
 
 
+def test_published_drivers_match_the_models(exported):
+    """web/data/drivers is what visitors race: it must be the current export of models/."""
+    for name, spec in exported.items():
+        published = json.loads((ROOT / "web" / "data" / "drivers" / f"{name}.json").read_text())
+        assert published == spec, f"{name}: run python -m tools.export_web_assets drivers"
+
+
+def test_every_browser_driver_has_parity_runs(exported):
+    runs = json.loads((ROOT / "tests" / "web" / "fixtures" / "drivers.json").read_text())
+    assert {r["driver"] for r in runs} == set(exported)
+
+
 def test_track_bank_seeds_are_unused(tmp_path):
     from sim.generator import HAIRPIN_TEST_SEEDS, HELD_OUT, TEST_SEEDS, TRAIN_SEED_LIMIT
     from tools.export_web_assets import BANK_EXTRA_SEEDS, export_track_bank
@@ -52,13 +64,19 @@ def test_track_bank_seeds_are_unused(tmp_path):
     out = tmp_path / "tracks.json"
     export_track_bank(out)
     data = json.loads(out.read_text())
+    published = json.loads((ROOT / "web" / "data" / "tracks.json").read_text())
+    for new, old in zip(data["samples"] + data["bank"], published["samples"] + published["bank"], strict=True):
+        assert {k: v for k, v in new.items() if k != "track"} == {k: v for k, v in old.items() if k != "track"}
+        # 0.01 px of slack: another platform's libm may round the last digit differently
+        np.testing.assert_allclose(new["track"]["control_points"], old["track"]["control_points"], atol=0.011)
+        np.testing.assert_allclose(new["track"]["width"], old["track"]["width"])
     seeds = [row["seed"] for row in data["bank"]]
     extra = [s for s in seeds if s not in TEST_SEEDS and s not in HAIRPIN_TEST_SEEDS]
     assert extra == list(BANK_EXTRA_SEEDS) and len(extra) == 130
     assert all(s >= 500_000 and s >= TRAIN_SEED_LIMIT and s not in HELD_OUT for s in extra)
     assert [s for s in seeds if s in TEST_SEEDS] == list(TEST_SEEDS)
     assert [s for s in seeds if s in HAIRPIN_TEST_SEEDS] == list(HAIRPIN_TEST_SEEDS)
-    assert [s["name"] for s in data["samples"]] == ["grand_prix", "sample_loop", "hand_drawn", "hand_drawn_reverse", "his_editor_track"]
+    assert [s["name"] for s in data["samples"]] == ["grand_prix", "sample_loop", "hand_drawn", "hand_drawn_reverse", "editor_track"]
     for row in data["bank"]:
         assert not Track.from_dict(row["track"]).self_intersects(), row["seed"]
     # Samples are the project's own drivable tracks. The reversed hand-drawn track (34 px road) sits on the

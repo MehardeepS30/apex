@@ -19,11 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----------------------------------------------------------------------------
-This licence covers the source code and documentation in this repository.
-It does not cover the Brain Tumor MRI Dataset (CC BY 4.0, Masoud Nickparvar)
-or the image-derived figures in reports/, which remain subject to that
-licence, nor torchvision's pretrained weights or checkpoints derived from
-them, which are subject to their own terms. See README.md, "Licensing and
-attribution".

@@ -11,7 +11,7 @@ from rl.agent import PPOAgent, benchmark_agent
 from sim.generator import HAIRPIN_TEST_SEEDS, TEST_SEEDS, held_out_tracks
 from sim.track import Track
 
-HAND_DRAWN = ("tracks/grand_prix.json", "tracks/sample_loop.json", "tracks/hand_drawn.json", "tracks/his_editor_track.json")
+HAND_DRAWN = ("tracks/grand_prix.json", "tracks/sample_loop.json", "tracks/hand_drawn.json", "tracks/editor_track.json")
 
 
 def detect_mode(path: Path) -> str:

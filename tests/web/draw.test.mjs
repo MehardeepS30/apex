@@ -1,6 +1,7 @@
 // Freehand strokes become tracks; tracks round-trip through share links; bad links are rejected.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { WORLD, decodeTrack, encodeTrack, strokeToTrack } from "../../web/js/draw.js";
 import { Track } from "../../web/js/track.js";
 
@@ -126,4 +127,34 @@ test("broken, truncated or foreign links decode to null", () => {
   for (const bad of ["", "garbage", "!!!", good.slice(0, Math.floor(good.length / 2)), good.slice(0, -3), raw, good + "x", null, undefined]) {
     assert.equal(decodeTrack(bad), null, `should reject ${String(bad).slice(0, 20)}`);
   }
+});
+
+test("every sample and random track is exactly the same track after sharing", () => {
+  const data = JSON.parse(readFileSync(new URL("../../web/data/tracks.json", import.meta.url), "utf8"));
+  for (const row of [...data.samples, ...data.bank]) {
+    const original = Track.fromDict(row.track);
+    const shared = decodeTrack(encodeTrack(original));
+    const name = row.name ?? row.seed;
+    assert.deepEqual(shared.controlPoints, original.controlPoints, `${name}: points`);
+    assert.equal(shared.width, original.width, `${name}: width`);
+    assert.equal(shared.selfIntersects(), original.selfIntersects(), `${name}: fold check`);
+  }
+});
+
+test("a drawn track is exactly the same track after sharing", () => {
+  const { track } = strokeToTrack(circle(283.37), 70);
+  assert.deepEqual(decodeTrack(encodeTrack(track)).controlPoints, track.controlPoints);
+});
+
+test("links made before fractions were stored still open", () => {
+  const old = "dzgwO2MxOzkzMCwzNzU7OTI2LDQzNTs5MTQsNDkzOzg4OSw1NDc7ODQ1LDU4Njs3ODYsNTk2OzcyNyw1ODk7NjY5LDU3ODs2MTAsNTY4OzU1MCw1NjU7NDkwLDU2ODs0MzEsNTc4OzM3Myw1ODk7MzE0LDU5NjsyNTUsNTg2OzIxMSw1NDc7MTg2LDQ5MzsxNzQsNDM1OzE3MCwzNzU7MTc0LDMxNTsxODYsMjU3OzIxMSwyMDM7MjU1LDE2NDszMTQsMTU0OzM3MywxNjE7NDMxLDE3Mjs0OTAsMTgyOzU1MCwxODU7NjEwLDE4Mjs2NjksMTcyOzcyNywxNjE7Nzg2LDE1NDs4NDUsMTY0Ozg4OSwyMDM7OTE0LDI1Nzs5MjYsMzE1fGt1eXFmOQ";
+  const track = decodeTrack(old);
+  assert.equal(track.width, 80);
+  assert.deepEqual(track.controlPoints[0], [930, 375]);
+});
+
+test("a well-formed link to a track with no length is rejected", () => {
+  const spot = (n, closed) => encodeTrack(new Track(Array.from({ length: n }, () => [300, 300]), 70, closed));
+  assert.equal(decodeTrack(spot(2, false)), null);
+  assert.equal(decodeTrack(spot(4, true)), null);
 });
